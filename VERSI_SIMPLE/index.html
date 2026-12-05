@@ -90,6 +90,19 @@
     </section>
   </main>
 
+  <script>
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const notice = document.createElement('p');
+        notice.className = 'notice';
+        notice.setAttribute('role', 'alert');
+        notice.textContent = 'Halaman ini dibuka langsung sebagai file, jadi browser memblokir ES Modules dan form tidak bisa dipakai. Jalankan lewat local server: python3 -m http.server 5500, lalu buka http://localhost:5500.';
+        document.querySelector('main').prepend(notice);
+      });
+
+      document.addEventListener('submit', (event) => event.preventDefault(), true);
+    }
+  </script>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>

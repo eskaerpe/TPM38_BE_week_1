@@ -63,6 +63,16 @@ h2 {
   border-radius: var(--radius);
 }
 
+.notice {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  color: var(--accent-dark);
+  background: #eef3ec;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
 form {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

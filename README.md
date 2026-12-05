@@ -37,8 +37,7 @@ VERSI_LENGKAP/
 │   ├── ui/
 │   │   └── render.js
 │   └── app.js
-├── .gitignore
-└── package.json
+└── .gitignore
 ```
 
 - `src/data/state.js` — state aplikasi dan operasi CRUD.
@@ -62,6 +61,47 @@ VERSI_SIMPLE/
 - `src/store.js` — state, CRUD, format, validasi, dan simulasi async.
 - `src/app.js` — manipulasi DOM dan event handler.
 
+## Cara Menjalankan
+
+Aplikasi memakai ES Modules (`import` / `export`), jadi **wajib** lewat local server. Membuka `index.html` dengan double-click (`file://`) membuat browser memblokir modul dan form tidak berfungsi.
+
+Pilih **satu** cara di bawah. Perintah dijalankan dari dalam folder versi yang dipakai (`VERSI_SIMPLE` atau `VERSI_LENGKAP`).
+
+### 1. Live Server (VS Code)
+
+1. Buka folder versi di VS Code.
+2. Install ekstensi **Live Server** (Ritwick Dey).
+3. Klik kanan `index.html` → **Open with Live Server**.
+
+Browser terbuka di `http://127.0.0.1:5500`.
+
+### 2. Python
+
+```bash
+cd VERSI_SIMPLE
+python3 -m http.server 5500
+```
+
+Buka `http://localhost:5500`. Windows: ganti `python3` dengan `py`.
+
+### 3. Node.js
+
+```bash
+cd VERSI_SIMPLE        # atau: cd VERSI_LENGKAP
+npx serve .
+```
+
+Buka URL yang dicetak di terminal, misalnya `http://localhost:3000`. Port bisa berbeda kalau `3000` sedang dipakai.
+
+Tidak perlu `npm install` atau `package.json`; `npx` mengunduh `serve` saat pertama dijalankan. Perintahnya sama untuk kedua versi.
+
+### Hentikan server
+
+`Ctrl + C` di terminal server.
+
+### Cek berhasil
+
+Tabel menampilkan tiga tanaman contoh, dan URL tetap di `http://localhost:...` setelah menekan **Tambah tanaman**. Kalau URL berubah jadi `index.html?nama=...`, halaman dibuka lewat `file://`; lihat **Troubleshooting**.
 
 ## Alur Uji Cepat
 
@@ -72,4 +112,13 @@ VERSI_SIMPLE/
 5. Centang "Simulasikan gagal simpan" lalu submit: muncul pesan error dari blok `catch`.
 6. Klik **Hapus**, konfirmasi, baris hilang.
 7. Ketik kata kunci di kolom pencarian: tabel terfilter.
-"# TPM38_BE_week_1" 
+
+## Troubleshooting
+
+**Klik "Tambah tanaman" tapi tidak terjadi apa-apa, URL berubah jadi `index.html?nama=&harga=&kategori=&tanggal=`, dan DevTools menampilkan CORS error.**
+
+Itu tanda `index.html` dibuka lewat `file://` (double-click), bukan lewat local server. Browser memblokir `import` pada ES Modules untuk protokol `file:`, sehingga `app.js` gagal dimuat, handler `submit` tidak pernah terpasang, dan tombol submit jatuh ke perilaku bawaan form HTML (mengirim data ke URL).
+
+Solusinya jalankan lewat local server seperti pada bagian **Cara Menjalankan**. Kalau tetap dibuka lewat `file://`, halaman sekarang menampilkan peringatan di atas form.
+
+Perilaku yang benar: setelah submit, data muncul sebagai baris baru di tabel "Daftar tanaman" dan URL tetap `http://localhost:5500/`. URL **tidak** boleh berisi data form.
