@@ -1,117 +1,184 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Koleksi Tanaman Hias</title>
-	<link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-	<header class="site-header">
-		<h1>Koleksi Tanaman Hias</h1>
-		<p>Catat tanaman koleksimu: nama, harga, kategori, dan jadwal perawatan berikutnya.</p>
-	</header>
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0" />
+		<title>Koleksi Tanaman Hias</title>
+		<link
+			rel="stylesheet"
+			href="css/style.css" />
+	</head>
+	<body>
+		<header class="site-header">
+			<h1>Koleksi Tanaman Hias</h1>
+			<p>Catat tanaman koleksimu: nama, harga, kategori, dan jadwal perawatan berikutnya.</p>
+		</header>
 
-	<main>
-		<!-- Form untuk menambah data baru sekaligus mengedit data lama. -->
-		<section class="panel" aria-labelledby="form-title">
-			<h2 id="form-title">Tambah tanaman</h2>
-			<form id="plant-form" novalidate>
-				<!-- novalidate mematikan validasi bawaan browser,
+		<main>
+			<!-- Form untuk menambah data baru sekaligus mengedit data lama. -->
+			<section
+				class="panel"
+				aria-labelledby="form-title">
+				<h2 id="form-title">Tambah tanaman</h2>
+				<form
+					id="plant-form"
+					novalidate>
+					<!-- novalidate mematikan validasi bawaan browser,
 				     jadi validasi dilakukan sendiri lewat JavaScript. -->
-				<div class="field">
-					<label for="nama">Nama tanaman</label>
-					<input id="nama" name="nama" type="text" placeholder="Contoh: Monstera Deliciosa" autocomplete="off" />
-					<p class="error" data-error-for="nama" role="alert"></p>
+					<div class="field">
+						<label for="nama">Nama tanaman</label>
+						<input
+							id="nama"
+							name="nama"
+							type="text"
+							placeholder="Contoh: Monstera Deliciosa"
+							autocomplete="off" />
+						<p
+							class="error"
+							data-error-for="nama"
+							role="alert"></p>
+					</div>
+
+					<div class="field">
+						<label for="harga">Harga (Rp)</label>
+						<input
+							id="harga"
+							name="harga"
+							type="number"
+							min="1"
+							step="1000"
+							placeholder="120000" />
+						<p
+							class="error"
+							data-error-for="harga"
+							role="alert"></p>
+					</div>
+
+					<div class="field">
+						<label for="kategori">Kategori</label>
+						<select
+							id="kategori"
+							name="kategori">
+							<option value="">Pilih kategori</option>
+							<option value="Indoor">Indoor</option>
+							<option value="Outdoor">Outdoor</option>
+							<option value="Sukulen">Sukulen</option>
+							<option value="Herbal">Herbal</option>
+						</select>
+						<p
+							class="error"
+							data-error-for="kategori"
+							role="alert"></p>
+					</div>
+
+					<div class="field">
+						<label for="tanggal">Tanggal perawatan berikutnya</label>
+						<input
+							id="tanggal"
+							name="tanggal"
+							type="date" />
+						<p
+							class="error"
+							data-error-for="tanggal"
+							role="alert"></p>
+					</div>
+
+					<div class="field field-wide">
+						<label
+							class="checkbox"
+							for="simulate-error">
+							<input
+								id="simulate-error"
+								type="checkbox" />
+							Simulasikan gagal simpan (menguji try...catch)!
+						</label>
+					</div>
+
+					<div class="actions field-wide">
+						<button
+							type="submit"
+							id="submit-btn">
+							Tambah tanaman
+						</button>
+						<button
+							type="button"
+							id="cancel-btn"
+							class="secondary"
+							hidden>
+							Batal edit
+						</button>
+					</div>
+
+					<!-- Tempat pesan status: memuat, berhasil, atau gagal. -->
+					<p
+						id="form-status"
+						class="status"
+						role="status"
+						aria-live="polite"></p>
+				</form>
+			</section>
+
+			<!-- Tabel ini kosong di HTML. Isinya dibuat lewat JavaScript. -->
+			<section
+				class="panel"
+				aria-labelledby="list-title">
+				<div class="list-head">
+					<h2 id="list-title">Daftar tanaman</h2>
+					<p
+						id="summary"
+						class="summary"></p>
 				</div>
 
-				<div class="field">
-					<label for="harga">Harga (Rp)</label>
-					<input id="harga" name="harga" type="number" min="1" step="1000" placeholder="120000" />
-					<p class="error" data-error-for="harga" role="alert"></p>
+				<div class="field search">
+					<label for="search">Cari nama atau kategori</label>
+					<input
+						id="search"
+						type="search"
+						placeholder="Contoh: monstera" />
 				</div>
 
-				<div class="field">
-					<label for="kategori">Kategori</label>
-					<select id="kategori" name="kategori">
-						<option value="">Pilih kategori</option>
-						<option value="Indoor">Indoor</option>
-						<option value="Outdoor">Outdoor</option>
-						<option value="Sukulen">Sukulen</option>
-						<option value="Herbal">Herbal</option>
-					</select>
-					<p class="error" data-error-for="kategori" role="alert"></p>
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>Nama</th>
+								<th>Kategori</th>
+								<th>Harga</th>
+								<th>Perawatan</th>
+								<th>Aksi</th>
+							</tr>
+						</thead>
+						<tbody id="plant-list"></tbody>
+					</table>
 				</div>
+			</section>
+		</main>
 
-				<div class="field">
-					<label for="tanggal">Tanggal perawatan berikutnya</label>
-					<input id="tanggal" name="tanggal" type="date" />
-					<p class="error" data-error-for="tanggal" role="alert"></p>
-				</div>
-
-				<div class="field field-wide">
-					<label class="checkbox" for="simulate-error">
-						<input id="simulate-error" type="checkbox" />
-						Simulasikan gagal simpan (menguji try...catch)
-					</label>
-				</div>
-
-				<div class="actions field-wide">
-					<button type="submit" id="submit-btn">Tambah tanaman</button>
-					<button type="button" id="cancel-btn" class="secondary" hidden>Batal edit</button>
-				</div>
-
-				<!-- Tempat pesan status: memuat, berhasil, atau gagal. -->
-				<p id="form-status" class="status" role="status" aria-live="polite"></p>
-			</form>
-		</section>
-
-		<!-- Tabel ini kosong di HTML. Isinya dibuat lewat JavaScript. -->
-		<section class="panel" aria-labelledby="list-title">
-			<div class="list-head">
-				<h2 id="list-title">Daftar tanaman</h2>
-				<p id="summary" class="summary"></p>
-			</div>
-
-			<div class="field search">
-				<label for="search">Cari nama atau kategori</label>
-				<input id="search" type="search" placeholder="Contoh: monstera" />
-			</div>
-
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr>
-							<th>Nama</th>
-							<th>Kategori</th>
-							<th>Harga</th>
-							<th>Perawatan</th>
-							<th>Aksi</th>
-						</tr>
-					</thead>
-					<tbody id="plant-list"></tbody>
-				</table>
-			</div>
-		</section>
-	</main>
-
-	<!-- Kalau halaman dibuka lewat file://, browser memblokir ES Modules.
+		<!-- Kalau halaman dibuka lewat file://, browser memblokir ES Modules.
 	     Blok ini menampilkan peringatan dan mencegah form mengirim data ke URL. -->
-	<script>
-		if (location.protocol === 'file:') {
-			document.addEventListener('DOMContentLoaded', function () {
-				const notice = document.createElement('p');
-				notice.className = 'notice';
-				notice.setAttribute('role', 'alert');
-				notice.textContent = 'Halaman ini dibuka langsung sebagai file, jadi browser memblokir ES Modules dan form tidak bisa dipakai. Jalankan lewat local server: python3 -m http.server 5500, lalu buka http://localhost:5500.';
-				document.querySelector('main').prepend(notice);
-			});
+		<script>
+			if (location.protocol === "file:") {
+				document.addEventListener("DOMContentLoaded", function () {
+					const notice = document.createElement("p");
+					notice.className = "notice";
+					notice.setAttribute("role", "alert");
+					notice.textContent = "Halaman ini dibuka langsung sebagai file, jadi browser memblokir ES Modules dan form tidak bisa dipakai. Jalankan lewat local server: python3 -m http.server 5500, lalu buka http://localhost:5500.";
+					document.querySelector("main").prepend(notice);
+				});
 
-			document.addEventListener('submit', function (event) {
-				event.preventDefault();
-			}, true);
-		}
-	</script>
-	<script type="module" src="src/app.js"></script>
-</body>
+				document.addEventListener(
+					"submit",
+					function (event) {
+						event.preventDefault();
+					},
+					true,
+				);
+			}
+		</script>
+		<script
+			type="module"
+			src="src/app.js"></script>
+	</body>
 </html>
