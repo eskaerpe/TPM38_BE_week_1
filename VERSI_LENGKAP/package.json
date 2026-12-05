@@ -1,0 +1,9 @@
+{
+  "name": "tpm-be-miniproject1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mini Project 1 - Koleksi Tanaman Hias (HTML + Vanilla JS ES Modules)",
+  "scripts": {
+    "start": "npx --yes serve ."
+  }
+}
