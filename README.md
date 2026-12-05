@@ -61,6 +61,15 @@ VERSI_SIMPLE/
 - `src/store.js` — state, CRUD, format, validasi, dan simulasi async.
 - `src/app.js` — manipulasi DOM dan event handler.
 
+## Gaya Penulisan Kode
+
+Proyek ini sengaja ditulis dengan aturan yang sama di kedua versi, supaya mudah dibaca pemula:
+
+- Indentasi memakai 1 tab (setara 4 spasi).
+- Semua fungsi memakai `function` biasa, bukan arrow function, supaya bentuknya mirip materi dasar JavaScript.
+- Setiap blok kode diberi komentar singkat: apa fungsinya dan kenapa ditulis begitu.
+- Nama variabel memakai istilah yang dekat dengan form (`nama`, `harga`, `kategori`), sedangkan istilah teknis tetap bahasa Inggris (`state`, `render`, `validate`).
+
 ## Cara Menjalankan
 
 Aplikasi memakai ES Modules (`import` / `export`), jadi **wajib** lewat local server. Membuka `index.html` dengan double-click (`file://`) membuat browser memblokir modul dan form tidak berfungsi.

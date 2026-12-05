@@ -1,23 +1,36 @@
 import { createId } from './helpers.js';
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Fungsi bantuan untuk membuat jeda.
+// Promise akan selesai setelah setTimeout habis, inilah yang membuat await menunggu.
+function delay(ms) {
+	return new Promise(function (resolve) {
+		setTimeout(resolve, ms);
+	});
+}
 
-export const loadPlants = async () => {
-  await delay(600);
+// Simulasi mengambil data dari server.
+// await delay membuat prosesnya terasa seperti request jaringan yang butuh waktu.
+export async function loadPlants() {
+	await delay(600);
 
-  return [
-    { id: createId(), nama: 'Monstera Deliciosa', harga: 150000, kategori: 'Indoor', tanggal: '2026-12-10' },
-    { id: createId(), nama: 'Lidah Mertua', harga: 85000, kategori: 'Indoor', tanggal: '2026-12-15' },
-    { id: createId(), nama: 'Lavender', harga: 45000, kategori: 'Outdoor', tanggal: '2026-12-08' },
-  ];
-};
+	return [
+		{ id: createId(), nama: 'Monstera Deliciosa', harga: 150000, kategori: 'Indoor', tanggal: '2026-12-10' },
+		{ id: createId(), nama: 'Lidah Mertua', harga: 85000, kategori: 'Indoor', tanggal: '2026-12-15' },
+		{ id: createId(), nama: 'Lavender', harga: 45000, kategori: 'Outdoor', tanggal: '2026-12-08' },
+	];
+}
 
-export const savePlant = async (data, { shouldFail = false } = {}) => {
-  await delay(800);
+// Simulasi menyimpan data ke server.
+// Parameter kedua memakai nilai default supaya fungsi tetap bisa dipanggil tanpa opsi.
+export async function savePlant(data, options = {}) {
+	const { shouldFail = false } = options;
 
-  if (shouldFail) {
-    throw new Error('Simulasi gagal menyimpan data. Silakan coba lagi.');
-  }
+	await delay(800);
 
-  return data;
-};
+	// throw menghentikan proses normal dan memindahkan alur ke blok catch di app.js.
+	if (shouldFail) {
+		throw new Error('Simulasi gagal menyimpan data. Silakan coba lagi.');
+	}
+
+	return data;
+}

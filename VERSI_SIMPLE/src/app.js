@@ -1,127 +1,217 @@
-import { addPlant, deletePlant, findPlant, formatDate, formatRupiah, getPlants, loadPlants, savePlant, seedPlants, updatePlant, validatePlant } from "./store.js";
+import {
+	addPlant,
+	deletePlant,
+	findPlant,
+	formatDate,
+	formatRupiah,
+	getPlants,
+	loadPlants,
+	savePlant,
+	seedPlants,
+	updatePlant,
+	validatePlant,
+} from './store.js';
 
-const form = document.querySelector("#plant-form");
-const listBody = document.querySelector("#plant-list");
-const summary = document.querySelector("#summary");
-const statusEl = document.querySelector("#form-status");
-const searchInput = document.querySelector("#search");
-const submitBtn = document.querySelector("#submit-btn");
-const cancelBtn = document.querySelector("#cancel-btn");
-const simulateError = document.querySelector("#simulate-error");
+// Kumpulan elemen HTML yang dipakai terus-menerus.
+// Disimpan di variabel supaya tidak perlu query ulang setiap kali.
+const form = document.querySelector('#plant-form');
+const listBody = document.querySelector('#plant-list');
+const summary = document.querySelector('#summary');
+const statusEl = document.querySelector('#form-status');
+const searchInput = document.querySelector('#search');
+const submitBtn = document.querySelector('#submit-btn');
+const cancelBtn = document.querySelector('#cancel-btn');
+const simulateError = document.querySelector('#simulate-error');
 
+// null berarti form sedang dipakai untuk menambah data baru.
+// Kalau berisi id, artinya form sedang dalam mode edit.
 let editingId = null;
 
+// Buat satu <td> berisi teks.
+// textContent dipakai, bukan innerHTML, supaya isian user tidak bisa jadi kode HTML.
 function createCell(text) {
-	const cell = document.createElement("td");
+	const cell = document.createElement('td');
 	cell.textContent = text;
 	return cell;
 }
 
+// Buat tombol aksi (Edit atau Hapus).
+// Id tanaman disimpan lewat closure supaya tombol tahu baris mana yang dipilih.
 function createActionButton(label, id, className, onClick) {
-	const button = document.createElement("button");
-	button.type = "button";
+	const button = document.createElement('button');
+	button.type = 'button';
 	button.className = className;
 	button.textContent = label;
-	button.addEventListener("click", () => onClick(id));
+	button.addEventListener('click', function () {
+		onClick(id);
+	});
 	return button;
 }
 
-const createRow = ({ id, nama, harga, kategori, tanggal }, { onEdit, onDelete }) => {
-	const row = document.createElement("tr");
+// Susun satu <tr> dari satu object tanaman.
+// Destructuring dipakai untuk mengambil field yang dibutuhkan saja.
+function createRow(plant, handlers) {
+	const { id, nama, harga, kategori, tanggal } = plant;
+	const { onEdit, onDelete } = handlers;
+	const row = document.createElement('tr');
 
-	const actions = document.createElement("td");
-	actions.className = "actions-cell";
-	actions.append(createActionButton("Edit", id, "link-btn", onEdit), createActionButton("Hapus", id, "link-btn danger", onDelete));
+	const actions = document.createElement('td');
+	actions.className = 'actions-cell';
+	actions.append(
+		createActionButton('Edit', id, 'link-btn', onEdit),
+		createActionButton('Hapus', id, 'link-btn danger', onDelete),
+	);
 
-	row.append(createCell(nama), createCell(kategori), createCell(formatRupiah(harga)), createCell(formatDate(tanggal)), actions);
+	row.append(
+		createCell(nama),
+		createCell(kategori),
+		createCell(formatRupiah(harga)),
+		createCell(formatDate(tanggal)),
+		actions,
+	);
 
 	return row;
-};
+}
 
-const createMessageRow = (text, className) => {
-	const row = document.createElement("tr");
-	const cell = document.createElement("td");
+// Baris pesan yang memenuhi seluruh kolom tabel.
+// Dipakai untuk kondisi kosong dan kondisi loading.
+function createMessageRow(text, className) {
+	const row = document.createElement('tr');
+	const cell = document.createElement('td');
 	cell.colSpan = 5;
 	cell.className = className;
 	cell.textContent = text;
 	row.append(cell);
 	return row;
-};
+}
 
-const renderPlants = (plants, handlers) => {
+// Tampilkan daftar tanaman ke tabel.
+// replaceChildren mengosongkan tabel dulu supaya hasil lama tidak menumpuk.
+function renderPlants(plants, handlers) {
 	listBody.replaceChildren();
 
 	if (plants.length === 0) {
-		listBody.append(createMessageRow("Belum ada tanaman yang cocok. Tambahkan lewat form di atas.", "empty"));
+		listBody.append(createMessageRow('Belum ada tanaman yang cocok. Tambahkan lewat form di atas.', 'empty'));
 		return;
 	}
 
-	plants.map((plant) => createRow(plant, handlers)).forEach((row) => listBody.append(row));
-};
+	plants
+		.map(function (plant) {
+			return createRow(plant, handlers);
+		})
+		.forEach(function (row) {
+			listBody.append(row);
+		});
+}
 
-const renderLoading = () => {
-	listBody.replaceChildren(createMessageRow("Memuat data tanaman...", "empty"));
-};
+// Tampilkan teks loading selagi data belum siap.
+function renderLoading() {
+	listBody.replaceChildren(createMessageRow('Memuat data tanaman...', 'empty'));
+}
 
-const renderList = () => {
+// Baca data dari state, saring sesuai kata kunci, lalu gambar ulang tabel.
+function renderList() {
 	const plants = getPlants();
 	const keyword = searchInput.value.trim().toLowerCase();
 
-	const filtered = keyword ? plants.filter(({ nama, kategori }) => nama.toLowerCase().includes(keyword) || kategori.toLowerCase().includes(keyword)) : plants;
+	// Kalau kolom pencarian kosong, semua data ditampilkan.
+	const filtered = keyword
+		? plants.filter(function (plant) {
+			return plant.nama.toLowerCase().includes(keyword) || plant.kategori.toLowerCase().includes(keyword);
+		})
+		: plants;
 
 	renderPlants(filtered, { onEdit: startEdit, onDelete: removePlant });
+	updateSummary(plants.length, filtered.length);
+}
 
-	summary.textContent = filtered.length === plants.length ? `${plants.length} tanaman tercatat` : `Menampilkan ${filtered.length} dari ${plants.length} tanaman`;
-};
-
-const showFieldErrors = (errors) => {
-	Object.entries(errors).forEach(([field, message]) => {
+// Tulis pesan error di bawah setiap input yang salah.
+// Template literal dipakai untuk menyusun selector sesuai nama field.
+function showFieldErrors(errors) {
+	Object.keys(errors).forEach(function (field) {
 		const errorEl = form.querySelector(`[data-error-for="${field}"]`);
 		const input = form.elements[field];
 
-		if (errorEl) errorEl.textContent = message;
-		if (input) input.setAttribute("aria-invalid", "true");
-	});
-};
+		if (errorEl) {
+			errorEl.textContent = errors[field];
+		}
 
-const clearFieldErrors = () => {
-	form.querySelectorAll("[data-error-for]").forEach((el) => {
-		el.textContent = "";
+		if (input) {
+			input.setAttribute('aria-invalid', 'true');
+		}
 	});
-	form.querySelectorAll("[aria-invalid]").forEach((el) => {
-		el.removeAttribute("aria-invalid");
-	});
-};
+}
 
-const setStatus = (message, type = "info") => {
+// Hapus semua pesan error sebelum form divalidasi ulang.
+function clearFieldErrors() {
+	form.querySelectorAll('[data-error-for]').forEach(function (el) {
+		el.textContent = '';
+	});
+
+	form.querySelectorAll('[aria-invalid]').forEach(function (el) {
+		el.removeAttribute('aria-invalid');
+	});
+}
+
+// Tulis pesan status di bawah form.
+// data-type dipakai CSS untuk mengubah warna sesuai jenis pesan.
+function setStatus(message, type = 'info') {
 	statusEl.textContent = message;
 	statusEl.dataset.type = type;
-};
+}
 
-const getFormData = () => ({
-	nama: form.elements.nama.value.trim(),
-	harga: Number(form.elements.harga.value),
-	kategori: form.elements.kategori.value,
-	tanggal: form.elements.tanggal.value,
-});
+// Tulis ringkasan jumlah data di atas tabel.
+function updateSummary(total, shown) {
+	if (shown === total) {
+		summary.textContent = `${total} tanaman tercatat`;
+		return;
+	}
 
-const setBusy = (busy) => {
+	summary.textContent = `Menampilkan ${shown} dari ${total} tanaman`;
+}
+
+// Ambil isi form lalu ubah tipenya sesuai kebutuhan.
+// Number() dipakai karena value dari input selalu berupa teks.
+function getFormData() {
+	return {
+		nama: form.elements.nama.value.trim(),
+		harga: Number(form.elements.harga.value),
+		kategori: form.elements.kategori.value,
+		tanggal: form.elements.tanggal.value,
+	};
+}
+
+// Kunci tombol submit selama proses simpan berjalan.
+function setBusy(busy) {
 	submitBtn.disabled = busy;
-	submitBtn.textContent = busy ? "Menyimpan..." : editingId ? "Simpan perubahan" : "Tambah tanaman";
-};
 
-const resetForm = () => {
+	if (busy) {
+		submitBtn.textContent = 'Menyimpan...';
+		return;
+	}
+
+	submitBtn.textContent = editingId ? 'Simpan perubahan' : 'Tambah tanaman';
+}
+
+// Kembalikan form ke kondisi tambah data.
+function resetForm() {
 	form.reset();
 	clearFieldErrors();
 	editingId = null;
-	submitBtn.textContent = "Tambah tanaman";
+	submitBtn.textContent = 'Tambah tanaman';
 	cancelBtn.hidden = true;
-};
+}
 
+// Isi form dengan data tanaman yang mau diedit.
+// Id-nya disimpan di editingId supaya saat submit tahu baris mana yang diubah.
 function startEdit(id) {
 	const plant = findPlant(id);
-	if (!plant) return;
 
+	if (!plant) {
+		return;
+	}
+
+	// Destructuring: ambil field dari object supaya tidak menulis plant.nama terus.
 	const { nama, harga, kategori, tanggal } = plant;
 	form.elements.nama.value = nama;
 	form.elements.harga.value = harga;
@@ -129,40 +219,54 @@ function startEdit(id) {
 	form.elements.tanggal.value = tanggal;
 
 	editingId = id;
-	submitBtn.textContent = "Simpan perubahan";
+	submitBtn.textContent = 'Simpan perubahan';
 	cancelBtn.hidden = false;
 	form.elements.nama.focus();
 }
 
+// Hapus satu row data setelah user setuju lewat confirm().
 function removePlant(id) {
 	const plant = findPlant(id);
-	if (!plant) return;
 
-	if (!window.confirm(`Hapus "${plant.nama}" dari daftar?`)) return;
+	if (!plant) {
+		return;
+	}
+
+	if (!window.confirm(`Hapus "${plant.nama}" dari daftar?`)) {
+		return;
+	}
 
 	deletePlant(id);
-	if (editingId === id) resetForm();
+
+	// Kalau yang dihapus sedang diedit, form harus direset.
+	if (editingId === id) {
+		resetForm();
+	}
+
 	renderList();
-	setStatus(`"${plant.nama}" dihapus.`, "success");
+	setStatus(`"${plant.nama}" dihapus.`, 'success');
 }
 
-form.addEventListener("submit", async (event) => {
+// Alur utama saat tombol submit ditekan.
+async function handleSubmit(event) {
 	event.preventDefault();
 	clearFieldErrors();
 
 	const data = getFormData();
 	const errors = validatePlant(data);
 
+	// Kalau ada error, tampilkan pesan dan hentikan proses.
 	if (Object.keys(errors).length > 0) {
 		showFieldErrors(errors);
-		setStatus("Periksa kembali isian form.", "error");
+		setStatus('Periksa kembali isian form.', 'error');
 		return;
 	}
 
 	const isEditing = editingId !== null;
 	setBusy(true);
-	setStatus(isEditing ? "Menyimpan perubahan..." : "Menyimpan tanaman...", "loading");
+	setStatus(isEditing ? 'Menyimpan perubahan...' : 'Menyimpan tanaman...', 'loading');
 
+	// try berisi proses normal, catch menangkap error, finally selalu dijalankan.
 	try {
 		await savePlant(data, { shouldFail: simulateError.checked });
 
@@ -174,34 +278,39 @@ form.addEventListener("submit", async (event) => {
 
 		resetForm();
 		renderList();
-		setStatus(isEditing ? "Perubahan tersimpan." : "Tanaman ditambahkan.", "success");
+		setStatus(isEditing ? 'Perubahan tersimpan.' : 'Tanaman ditambahkan.', 'success');
 	} catch (error) {
-		setStatus(error.message, "error");
+		setStatus(error.message, 'error');
 	} finally {
 		setBusy(false);
 	}
-});
+}
 
-searchInput.addEventListener("input", renderList);
-
-cancelBtn.addEventListener("click", () => {
+// Batalkan mode edit tanpa menyimpan apa pun.
+function handleCancel() {
 	resetForm();
-	setStatus("Edit dibatalkan.", "info");
-});
+	setStatus('Edit dibatalkan.', 'info');
+}
 
-const init = async () => {
+// Muat data contoh saat halaman pertama kali dibuka.
+async function init() {
 	renderLoading();
-	setStatus("Memuat data contoh...", "loading");
+	setStatus('Memuat data contoh...', 'loading');
 
 	try {
 		const items = await loadPlants();
 		seedPlants(items);
 		renderList();
-		setStatus("");
+		setStatus('');
 	} catch (error) {
-		setStatus(`Gagal memuat data: ${error.message}`, "error");
+		setStatus(`Gagal memuat data: ${error.message}`, 'error');
 		renderList();
 	}
-};
+}
+
+// Hubungkan elemen HTML dengan fungsi yang sudah dibuat di atas.
+form.addEventListener('submit', handleSubmit);
+searchInput.addEventListener('input', renderList);
+cancelBtn.addEventListener('click', handleCancel);
 
 init();

@@ -1,22 +1,24 @@
 import {
-  addPlant,
-  deletePlant,
-  findPlant,
-  getPlants,
-  seedPlants,
-  updatePlant,
+	addPlant,
+	deletePlant,
+	findPlant,
+	getPlants,
+	seedPlants,
+	updatePlant,
 } from './data/state.js';
 import { validatePlant } from './utils/helpers.js';
 import { loadPlants, savePlant } from './utils/asyncSim.js';
 import {
-  clearFieldErrors,
-  renderLoading,
-  renderPlants,
-  setStatus,
-  showFieldErrors,
-  updateSummary,
+	clearFieldErrors,
+	renderLoading,
+	renderPlants,
+	setStatus,
+	showFieldErrors,
+	updateSummary,
 } from './ui/render.js';
 
+// Kumpulan elemen HTML yang dipakai terus-menerus.
+// Disimpan di variabel supaya tidak perlu query ulang setiap kali.
 const form = document.querySelector('#plant-form');
 const listBody = document.querySelector('#plant-list');
 const summary = document.querySelector('#summary');
@@ -26,132 +28,167 @@ const submitBtn = document.querySelector('#submit-btn');
 const cancelBtn = document.querySelector('#cancel-btn');
 const simulateError = document.querySelector('#simulate-error');
 
+// null berarti form sedang dipakai untuk menambah data baru.
+// Kalau berisi id, artinya form sedang dalam mode edit.
 let editingId = null;
 
-const getFormData = () => ({
-  nama: form.elements.nama.value.trim(),
-  harga: Number(form.elements.harga.value),
-  kategori: form.elements.kategori.value,
-  tanggal: form.elements.tanggal.value,
-});
+// Ambil isi form lalu ubah tipenya sesuai kebutuhan.
+// Number() dipakai karena value dari input selalu berupa teks.
+function getFormData() {
+	return {
+		nama: form.elements.nama.value.trim(),
+		harga: Number(form.elements.harga.value),
+		kategori: form.elements.kategori.value,
+		tanggal: form.elements.tanggal.value,
+	};
+}
 
-const renderList = () => {
-  const plants = getPlants();
-  const keyword = searchInput.value.trim().toLowerCase();
+// Baca data dari state, saring sesuai kata kunci, lalu gambar ulang tabel.
+function renderList() {
+	const plants = getPlants();
+	const keyword = searchInput.value.trim().toLowerCase();
 
-  const filtered = keyword
-    ? plants.filter(
-        ({ nama, kategori }) =>
-          nama.toLowerCase().includes(keyword) ||
-          kategori.toLowerCase().includes(keyword),
-      )
-    : plants;
+	// Kalau kolom pencarian kosong, semua data ditampilkan.
+	const filtered = keyword
+		? plants.filter(function (plant) {
+			return plant.nama.toLowerCase().includes(keyword) || plant.kategori.toLowerCase().includes(keyword);
+		})
+		: plants;
 
-  renderPlants(listBody, filtered, { onEdit: startEdit, onDelete: removePlant });
-  updateSummary(summary, { total: plants.length, shown: filtered.length });
-};
+	renderPlants(listBody, filtered, { onEdit: startEdit, onDelete: removePlant });
+	updateSummary(summary, { total: plants.length, shown: filtered.length });
+}
 
-const resetForm = () => {
-  form.reset();
-  clearFieldErrors(form);
-  editingId = null;
-  submitBtn.textContent = 'Tambah tanaman';
-  cancelBtn.hidden = true;
-};
+// Kembalikan form ke kondisi tambah data.
+function resetForm() {
+	form.reset();
+	clearFieldErrors(form);
+	editingId = null;
+	submitBtn.textContent = 'Tambah tanaman';
+	cancelBtn.hidden = true;
+}
 
-const startEdit = (id) => {
-  const plant = findPlant(id);
-  if (!plant) return;
+// Isi form dengan data tanaman yang mau diedit.
+// Id-nya disimpan di editingId supaya saat submit tahu baris mana yang diubah.
+function startEdit(id) {
+	const plant = findPlant(id);
 
-  const { nama, harga, kategori, tanggal } = plant;
-  form.elements.nama.value = nama;
-  form.elements.harga.value = harga;
-  form.elements.kategori.value = kategori;
-  form.elements.tanggal.value = tanggal;
+	if (!plant) {
+		return;
+	}
 
-  editingId = id;
-  submitBtn.textContent = 'Simpan perubahan';
-  cancelBtn.hidden = false;
-  form.elements.nama.focus();
-};
+	// Destructuring: ambil field dari object supaya tidak menulis plant.nama terus.
+	const { nama, harga, kategori, tanggal } = plant;
+	form.elements.nama.value = nama;
+	form.elements.harga.value = harga;
+	form.elements.kategori.value = kategori;
+	form.elements.tanggal.value = tanggal;
 
-const removePlant = (id) => {
-  const plant = findPlant(id);
-  if (!plant) return;
+	editingId = id;
+	submitBtn.textContent = 'Simpan perubahan';
+	cancelBtn.hidden = false;
+	form.elements.nama.focus();
+}
 
-  if (!window.confirm(`Hapus "${plant.nama}" dari daftar?`)) return;
+// Hapus satu row data setelah user setuju lewat confirm().
+function removePlant(id) {
+	const plant = findPlant(id);
 
-  deletePlant(id);
-  if (editingId === id) resetForm();
-  renderList();
-  setStatus(statusEl, `"${plant.nama}" dihapus.`, 'success');
-};
+	if (!plant) {
+		return;
+	}
 
-const setBusy = (busy) => {
-  submitBtn.disabled = busy;
-  submitBtn.textContent = busy
-    ? 'Menyimpan...'
-    : editingId
-      ? 'Simpan perubahan'
-      : 'Tambah tanaman';
-};
+	if (!window.confirm(`Hapus "${plant.nama}" dari daftar?`)) {
+		return;
+	}
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  clearFieldErrors(form);
+	deletePlant(id);
 
-  const data = getFormData();
-  const errors = validatePlant(data);
+	// Kalau yang dihapus sedang diedit, form harus direset.
+	if (editingId === id) {
+		resetForm();
+	}
 
-  if (Object.keys(errors).length > 0) {
-    showFieldErrors(form, errors);
-    setStatus(statusEl, 'Periksa kembali isian form.', 'error');
-    return;
-  }
+	renderList();
+	setStatus(statusEl, `"${plant.nama}" dihapus.`, 'success');
+}
 
-  const isEditing = editingId !== null;
-  setBusy(true);
-  setStatus(statusEl, isEditing ? 'Menyimpan perubahan...' : 'Menyimpan tanaman...', 'loading');
+// Kunci tombol submit selama proses simpan berjalan.
+function setBusy(busy) {
+	submitBtn.disabled = busy;
 
-  try {
-    await savePlant(data, { shouldFail: simulateError.checked });
+	if (busy) {
+		submitBtn.textContent = 'Menyimpan...';
+		return;
+	}
 
-    if (isEditing) {
-      updatePlant(editingId, data);
-    } else {
-      addPlant(data);
-    }
+	submitBtn.textContent = editingId ? 'Simpan perubahan' : 'Tambah tanaman';
+}
 
-    resetForm();
-    renderList();
-    setStatus(statusEl, isEditing ? 'Perubahan tersimpan.' : 'Tanaman ditambahkan.', 'success');
-  } catch (error) {
-    setStatus(statusEl, error.message, 'error');
-  } finally {
-    setBusy(false);
-  }
-});
+// Alur utama saat tombol submit ditekan.
+async function handleSubmit(event) {
+	event.preventDefault();
+	clearFieldErrors(form);
 
+	const data = getFormData();
+	const errors = validatePlant(data);
+
+	// Kalau ada error, tampilkan pesan dan hentikan proses.
+	if (Object.keys(errors).length > 0) {
+		showFieldErrors(form, errors);
+		setStatus(statusEl, 'Periksa kembali isian form.', 'error');
+		return;
+	}
+
+	const isEditing = editingId !== null;
+	setBusy(true);
+	setStatus(statusEl, isEditing ? 'Menyimpan perubahan...' : 'Menyimpan tanaman...', 'loading');
+
+	// try berisi proses normal, catch menangkap error, finally selalu dijalankan.
+	try {
+		await savePlant(data, { shouldFail: simulateError.checked });
+
+		if (isEditing) {
+			updatePlant(editingId, data);
+		} else {
+			addPlant(data);
+		}
+
+		resetForm();
+		renderList();
+		setStatus(statusEl, isEditing ? 'Perubahan tersimpan.' : 'Tanaman ditambahkan.', 'success');
+	} catch (error) {
+		setStatus(statusEl, error.message, 'error');
+	} finally {
+		setBusy(false);
+	}
+}
+
+// Batalkan mode edit tanpa menyimpan apa pun.
+function handleCancel() {
+	resetForm();
+	setStatus(statusEl, 'Edit dibatalkan.', 'info');
+}
+
+// Muat data contoh saat halaman pertama kali dibuka.
+async function init() {
+	renderLoading(listBody);
+	setStatus(statusEl, 'Memuat data contoh...', 'loading');
+
+	try {
+		const items = await loadPlants();
+		seedPlants(items);
+		renderList();
+		setStatus(statusEl, '', 'info');
+	} catch (error) {
+		setStatus(statusEl, `Gagal memuat data: ${error.message}`, 'error');
+		renderList();
+	}
+}
+
+// Hubungkan elemen HTML dengan fungsi yang sudah dibuat di atas.
+form.addEventListener('submit', handleSubmit);
 searchInput.addEventListener('input', renderList);
-
-cancelBtn.addEventListener('click', () => {
-  resetForm();
-  setStatus(statusEl, 'Edit dibatalkan.', 'info');
-});
-
-const init = async () => {
-  renderLoading(listBody);
-  setStatus(statusEl, 'Memuat data contoh...', 'loading');
-
-  try {
-    const items = await loadPlants();
-    seedPlants(items);
-    renderList();
-    setStatus(statusEl, '', 'info');
-  } catch (error) {
-    setStatus(statusEl, `Gagal memuat data: ${error.message}`, 'error');
-    renderList();
-  }
-};
+cancelBtn.addEventListener('click', handleCancel);
 
 init();

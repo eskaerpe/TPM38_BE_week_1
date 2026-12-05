@@ -1,3 +1,4 @@
+/* Warna dan ukuran dasar untuk seluruh halaman. Ubah nilai di sini kalau mau ganti tema. */
 :root {
 	--bg: #f7f5ef;
 	--surface: #fffdf8;
@@ -10,6 +11,7 @@
 	--radius: 6px;
 }
 
+/* box-sizing border-box membuat padding tidak menambah lebar elemen. */
 * {
 	box-sizing: border-box;
 }
@@ -19,14 +21,11 @@ body {
 	padding: 32px 20px 64px;
 	background: var(--bg);
 	color: var(--text);
-	font-family:
-		"Segoe UI",
-		system-ui,
-		-apple-system,
-		sans-serif;
+	font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
 	line-height: 1.5;
 }
 
+/* Header dan main dibatasi lebarnya supaya tidak terlalu melebar di layar besar. */
 .site-header,
 main {
 	max-width: 960px;
@@ -59,6 +58,7 @@ h2 {
 	color: var(--muted);
 }
 
+/* Kotak pembungkus tiap bagian halaman. */
 .panel {
 	margin-bottom: 20px;
 	padding: 20px;
@@ -67,6 +67,7 @@ h2 {
 	border-radius: var(--radius);
 }
 
+/* Peringatan yang muncul kalau halaman dibuka lewat file://. */
 .notice {
 	margin: 0 0 20px;
 	padding: 14px 16px;
@@ -77,18 +78,21 @@ h2 {
 	font-size: 0.9rem;
 }
 
+/* Grid dua kolom untuk form, jadi input berjajar rapi. */
 form {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
 	gap: 16px;
 }
 
+/* Satu field berisi label, input, dan pesan error. */
 .field {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
 }
 
+/* Field yang mengambil lebar penuh dua kolom. */
 .field-wide {
 	grid-column: 1 / -1;
 }
@@ -108,6 +112,7 @@ select {
 	border-radius: var(--radius);
 }
 
+/* Outline saat elemen fokus lewat keyboard, supaya posisi fokus selalu terlihat. */
 input:focus-visible,
 select:focus-visible,
 button:focus-visible {
@@ -115,11 +120,13 @@ button:focus-visible {
 	outline-offset: 2px;
 }
 
+/* Input yang gagal validasi diberi border merah oleh JavaScript. */
 input[aria-invalid="true"],
 select[aria-invalid="true"] {
 	border-color: var(--danger);
 }
 
+/* Pesan error di bawah input. min-height menjaga tinggi baris tetap sama. */
 .error {
 	min-height: 1.1em;
 	margin: 0;
@@ -166,6 +173,7 @@ button[type="submit"]:hover:not(:disabled) {
 	background: var(--accent-dark);
 }
 
+/* Tombol nonaktif saat data sedang disimpan. */
 button[type="submit"]:disabled {
 	cursor: progress;
 	opacity: 0.6;
@@ -181,6 +189,7 @@ button.secondary:hover {
 	border-color: var(--muted);
 }
 
+/* Status pesan di bawah form, warnanya berubah sesuai data-type. */
 .status {
 	grid-column: 1 / -1;
 	min-height: 1.2em;
@@ -201,6 +210,7 @@ button.secondary:hover {
 	font-style: italic;
 }
 
+/* Judul daftar dan ringkasan jumlah data diletakkan sejajar. */
 .list-head {
 	display: flex;
 	flex-wrap: wrap;
@@ -220,6 +230,7 @@ button.secondary:hover {
 	margin: 16px 0;
 }
 
+/* overflow-x auto membuat tabel bisa digeser ke samping di layar sempit. */
 .table-wrap {
 	overflow-x: auto;
 }
@@ -253,6 +264,7 @@ tbody tr:last-child td {
 	white-space: nowrap;
 }
 
+/* Tombol Edit dan Hapus dibuat seperti link, bukan tombol kotak. */
 .link-btn {
 	padding: 4px 6px;
 	color: var(--accent);
@@ -270,12 +282,14 @@ tbody tr:last-child td {
 	color: var(--danger);
 }
 
+/* Tampilan saat tabel kosong atau sedang memuat data. */
 .empty {
 	padding: 28px 12px;
 	color: var(--muted);
 	text-align: center;
 }
 
+/* Di layar kecil, form jadi satu kolom dan padding diperkecil. */
 @media (max-width: 640px) {
 	body {
 		padding: 20px 14px 48px;
